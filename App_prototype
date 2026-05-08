@@ -1,0 +1,87 @@
+import streamlit as st
+import pandas as pd
+
+st.set_page_config(page_title="Bonitätsprüfung-Prototyp", layout="centered")
+
+st.title("Bonitätsprüfung - Prototyp")
+
+firma = st.text_input("Firma", "")
+
+kennzahl = st.selectbox(
+    "Kennzahl auswählen",
+    ["Eigenkapitalquote", "Verschuldung", "Liquidität 2"]
+)
+
+st.subheader("Werte für 4 Jahre eingeben")
+
+col1, col2, col3, col4 = st.columns(4)
+
+with col1:
+    jahr1 = st.number_input("Jahr 1", value=2021, step=1)
+    wert1 = st.number_input("Wert Jahr 1", value=0.0, step=0.1)
+
+with col2:
+    jahr2 = st.number_input("Jahr 2", value=2022, step=1)
+    wert2 = st.number_input("Wert Jahr 2", value=0.0, step=0.1)
+
+with col3:
+    jahr3 = st.number_input("Jahr 3", value=2023, step=1)
+    wert3 = st.number_input("Wert Jahr 3", value=0.0, step=0.1)
+
+with col4:
+    jahr4 = st.number_input("Jahr 4", value=2024, step=1)
+    wert4 = st.number_input("Wert Jahr 4", value=0.0, step=0.1)
+
+
+def bewerte(kennzahl, wert):
+    if kennzahl == "Eigenkapitalquote":
+        if 20 <= wert <= 100:
+            return "OK"
+        else: 
+            return "Nicht OK"
+    
+    elif kennzahl == "Liquidität 2":
+        if wert >= 100:
+            return "OK"
+        else:
+            return "Nicht OK"
+    
+    elif kennzahl == "Verschuldung":
+        return "-"
+
+    else:
+        return ""
+
+
+if st.button("Auswerten"):
+    df = pd.DataFrame([
+        {"Firma": firma, "Kennzahl": kennzahl, "Jahr": int(jahr1), "Wert": wert1, "Bewertung": bewerte(kennzahl, wert1)},
+        {"Firma": firma, "Kennzahl": kennzahl, "Jahr": int(jahr2), "Wert": wert2, "Bewertung": bewerte(kennzahl, wert2)},
+        {"Firma": firma, "Kennzahl": kennzahl, "Jahr": int(jahr3), "Wert": wert3, "Bewertung": bewerte(kennzahl, wert3)},
+        {"Firma": firma, "Kennzahl": kennzahl, "Jahr": int(jahr4), "Wert": wert4, "Bewertung": bewerte(kennzahl, wert4)},
+    ])
+
+    st.subheader("Erfasste Daten")
+
+    def farbe_bewertung(val):
+        if val == "OK":
+            return "background-color: #c6efce; color: black;"
+        elif val == "Nicht OK":
+            return "background-color: #ffc7ce; color: black;"
+        elif val == "-":
+            return "background-color: #ddebf7; color: black;"
+        return ""
+
+    st.dataframe(
+        df.style.map(farbe_bewertung, subset=["Bewertung"]),
+        use_container_width=True
+    )
+
+    csv = df.to_csv(index=False).encode("utf-8")
+
+    st.download_button(
+        label="Daten als CSV herunterladen",
+        data=csv,
+        file_name="bonitaetsdaten.csv",
+        mime="text/csv"
+    )
